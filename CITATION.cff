@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Please cite the paper below when using its results or its verification programs."
+title: "Exactly 208 lattices share one rank-nine theta series"
+type: software
+authors:
+  - name: "bigjokker"
+version: "1.0.0"
+date-released: "2026-12-25"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "The paper How many genera can one theta series meet? exhibits 208 pairwise nonisometric even lattices of rank nine and determinant 24^9 with one common theta series, lying in eight genera. Here we prove that every positive definite lattice with that theta series is isometric to one of the 208. The proof reduces a lattice at the prime three to a parent whose series is determined, covers the eight dyadic strings met by the 208 classes with 146 explicit parents and their 584 lifts, and excludes the ninth string by a reduction at the prime two to 194 explicit parents and an exact count of lattice vectors through degree 18. The statement concerns this one series. The maximum number of genera met by one rank-nine theta series remains eight or nine. The proofs are computer-assisted. A standard-library Python reader checks the certificates and the final candidates. Separate programs regenerate the large computations. The code is under MIT and the paper, guides and data under CC BY 4.0. The author used AI assistance. There is no independent human referee report."
+keywords:
+  - "lattices"
+  - "theta series"
+  - "isospectral lattices"
+  - "genus of a quadratic form"
+  - "classification"
+  - "computer-assisted proof"
+references:
+  - type: unpublished
+    authors:
+      - name: "bigjokker"
+    title: "How many genera can one theta series meet?"
+    year: 2026
+    version: "1.0.0"
+    doi: "10.5281/zenodo.25637876"
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "bigjokker"
+  title: "Exactly 208 lattices share one rank-nine theta series"
+  year: 2026
+  version: "1.0.0"
+  notes: "Computer-assisted research preprint, version 1.0.0 with verification programs, 25 December 2026."

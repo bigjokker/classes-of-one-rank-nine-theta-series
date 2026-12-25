@@ -1,0 +1,119 @@
+# Expected deterministic output of the reader commands (no timestamps or host paths).
+# Run from the extracted folder with Python 3.10 or later. Exit codes are given in each heading.
+
+## python -I -B integrity.py   (exit 0)
+PASS integrity: 41 files verified (hash identity only; proves no theorem)
+
+## python -I -B reader.py example   (exit 0)
+PASS example (worked lifts at three)
+  B000: H[0][0] = 46 = 1 mod 3, every other entry = 0 mod 3: H = l l^T mod 3 with l = [1, 0, 0, 0, 0, 0, 0, 0, 0], so e(x) = 2 x_0^2 mod 3
+  Theta(0..23) = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4, 4, 0, 8, 4, 0, 16, 8, 0, 24]  (no exponent = 1 mod 3; Theta(11) = 2)
+  G004 [12321]: det 1207959552 = 2^27 3^2, ker(G mod 3) a plane, lines u_l with q = [1, 1, 2, 2]
+  G004.l0 u=[0, 0, 1, -1, 1, -1, 0, -1, 1] q=1: first unequal exponent 10 (2 vs 0)
+  G004.l1 u=[1, 0, -1, 0, 1, -1, -1, 1, 0] q=1: first unequal exponent 10 (2 vs 0)
+  G004.l2 u=[1, 0, 0, -1, -1, 1, -1, 0, 1] q=2: Theta agrees through 23; Z^T H_B004 Z = H_lift with det Z = 1, so the lift is B004
+  G004.l3 u=[1, 0, 1, 1, 0, 0, -1, -1, -1] q=2: Theta agrees through 23; Z^T H_B005 Z = H_lift with det Z = 1, so the lift is B005
+  close failure G091.l0 u=[0, 0, 1, 0, 1, -1, 0, 1, -1]: Theta agrees through 22, Theta(23) = 20 vs 24
+  close failure G091.l2 u=[0, 1, 0, 0, 1, 0, 1, 1, -1]: Theta agrees through 22, Theta(23) = 28 vs 24
+RESULT example: PASS
+
+## python -I -B reader.py interior   (exit 0)
+PASS interior (146 parents x 4 lines, Theta through 23)
+  B000 mod 3 = l l^T with l = [1, 0, 0, 0, 0, 0, 0, 0, 0]: e(x) = 2 l(x)^2 mod 3, exponents 0 or 2 mod 3
+  Theta(B000) 0..23 = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4, 4, 0, 8, 4, 0, 16, 8, 0, 24]
+  lifts=584 REJECT=348 ISOMETRIC=236 bank_rows_hit=208 repeat_records=28 maps=stored, verified
+  first unequal exponents: {10: 208, 11: 98, 14: 36, 17: 4, 23: 2}
+RESULT interior: PASS
+
+## python -I -B reader.py endpoint   (exit 0)
+PASS endpoint (certificate of the exclusion at degree 18, survivors recomputed)
+  target theta(0..18) = Theta(3n) of B000 = [1, 0, 0, 0, 0, 4, 4, 8, 8, 20, 32, 48, 64, 68, 108, 128, 166, 204, 232]
+  parents=194 labelled children=1249835483136 survivors through 17=256 (parents ['P138', 'P144']) recomputed=256 agree through 18=0
+  counts at 18 of the survivors: [234] against 232
+RESULT endpoint: PASS
+
+## python -I -B reader.py dual   (exit 0)
+PASS dual (exponent 8: reference 8, count 10 for all 256 survivors)
+RESULT dual: PASS
+
+## python -I -B reader.py damage   (exit 0)
+PASS damage: 21/21 damaged inputs refused
+  [PASS] changed_count_at_first_unequal: refused | PROBLEM G091.l0: recomputed REJECT at 23 (20 vs 24) differs from the certificate
+  [PASS] changed_first_unequal_exponent: refused | PROBLEM G091.l2: recomputed REJECT at 23 (28 vs 24) differs from the certificate
+  [PASS] planted_pass_on_close_failure: refused | PROBLEM G091.l0: recomputed REJECT at 23 (20 vs 24) differs from the certificate
+  [PASS] swapped_map_direction_G000.l3: refused | PROBLEM repeat B000: lifts ['G000.l2'] differ from the record (G000.l2, G000.l3)
+  [PASS] transposed_map_G000.l3: refused | PROBLEM repeat B000: lifts ['G000.l2'] differ from the record (G000.l2, G000.l3)
+  [PASS] wrong_bank_row: refused | PROBLEM G004.l3: map to B004 fails H_lift = Z^T H_B Z, det +-1
+  [PASS] wrong_repeat_line_sign: refused | PROBLEM repeat B028: parent isometry or line sign fails
+  [PASS] unnormalized_line: refused | PROBLEM G004.l2 line or unit value differs from the certificate
+  [PASS] omitted_parent: refused | PROBLEM parent list is not G000-G145 in order
+  [PASS] damaged_parent_gram: refused | PROBLEM G004: ker(G mod 3) has dimension 1, not 2
+  [PASS] damaged_target_row: refused | PROBLEM G004.l3: recomputed REJECT at 6 (0 vs 2) differs from the certificate
+  [PASS] damaged_map_target_row: refused | PROBLEM G004.l3: map to B005 fails H_lift = Z^T H_B Z, det +-1
+  [PASS] deleted_lift_record: refused | PROBLEM G004.l1 missing from certificate
+  [PASS] broken_conservation_P000: refused | PROBLEM P000: conservation fails at exponent 1
+  [PASS] histogram_hides_a_pass_P001: refused | PROBLEM P001: a recorded count at exponent 12 equals the target
+  [PASS] planted_survivor_through_18: refused | PROBLEM P138: conservation fails at exponent 18
+  [PASS] survivor_count_at_18_set_to_target: refused | PROBLEM P138|100010011,010010011,001000010,000100010,000001101|101110000,010010100,000000001: first unequal exponent or counts differ from the record
+  [PASS] altered_child_hnf: refused | PROBLEM P138|100010011,010010011,001000010,000100010,000001101|101110000,010010100,000000001: M is not contained in K
+  [PASS] missing_parent_record_P193: refused | PROBLEM the scan records do not cover exactly the 194 parents
+  [PASS] deleted_survivor_record: refused | PROBLEM P138: 128 alive through 17 but 127 survivor records
+  [PASS] certificate_target_changed_at_18: refused | PROBLEM target theta differs from Theta(3n) of B000
+RESULT damage: PASS
+
+## python -I -B reader.py all   (exit 0)
+PASS identity (file identity only; proves no theorem)
+  PASS integrity: 41 files verified (hash identity only; proves no theorem)
+PASS example (worked lifts at three)
+  B000: H[0][0] = 46 = 1 mod 3, every other entry = 0 mod 3: H = l l^T mod 3 with l = [1, 0, 0, 0, 0, 0, 0, 0, 0], so e(x) = 2 x_0^2 mod 3
+  Theta(0..23) = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4, 4, 0, 8, 4, 0, 16, 8, 0, 24]  (no exponent = 1 mod 3; Theta(11) = 2)
+  G004 [12321]: det 1207959552 = 2^27 3^2, ker(G mod 3) a plane, lines u_l with q = [1, 1, 2, 2]
+  G004.l0 u=[0, 0, 1, -1, 1, -1, 0, -1, 1] q=1: first unequal exponent 10 (2 vs 0)
+  G004.l1 u=[1, 0, -1, 0, 1, -1, -1, 1, 0] q=1: first unequal exponent 10 (2 vs 0)
+  G004.l2 u=[1, 0, 0, -1, -1, 1, -1, 0, 1] q=2: Theta agrees through 23; Z^T H_B004 Z = H_lift with det Z = 1, so the lift is B004
+  G004.l3 u=[1, 0, 1, 1, 0, 0, -1, -1, -1] q=2: Theta agrees through 23; Z^T H_B005 Z = H_lift with det Z = 1, so the lift is B005
+  close failure G091.l0 u=[0, 0, 1, 0, 1, -1, 0, 1, -1]: Theta agrees through 22, Theta(23) = 20 vs 24
+  close failure G091.l2 u=[0, 1, 0, 0, 1, 0, 1, 1, -1]: Theta agrees through 22, Theta(23) = 28 vs 24
+PASS interior (146 parents x 4 lines, Theta through 23)
+  B000 mod 3 = l l^T with l = [1, 0, 0, 0, 0, 0, 0, 0, 0]: e(x) = 2 l(x)^2 mod 3, exponents 0 or 2 mod 3
+  Theta(B000) 0..23 = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4, 4, 0, 8, 4, 0, 16, 8, 0, 24]
+  lifts=584 REJECT=348 ISOMETRIC=236 bank_rows_hit=208 repeat_records=28 maps=stored, verified
+  first unequal exponents: {10: 208, 11: 98, 14: 36, 17: 4, 23: 2}
+PASS endpoint (certificate of the exclusion at degree 18, survivors recomputed)
+  target theta(0..18) = Theta(3n) of B000 = [1, 0, 0, 0, 0, 4, 4, 8, 8, 20, 32, 48, 64, 68, 108, 128, 166, 204, 232]
+  parents=194 labelled children=1249835483136 survivors through 17=256 (parents ['P138', 'P144']) recomputed=256 agree through 18=0
+  counts at 18 of the survivors: [234] against 232
+PASS dual (exponent 8: reference 8, count 10 for all 256 survivors)
+PASS damage: 21/21 damaged inputs refused
+  [PASS] changed_count_at_first_unequal: refused | PROBLEM G091.l0: recomputed REJECT at 23 (20 vs 24) differs from the certificate
+  [PASS] changed_first_unequal_exponent: refused | PROBLEM G091.l2: recomputed REJECT at 23 (28 vs 24) differs from the certificate
+  [PASS] planted_pass_on_close_failure: refused | PROBLEM G091.l0: recomputed REJECT at 23 (20 vs 24) differs from the certificate
+  [PASS] swapped_map_direction_G000.l3: refused | PROBLEM repeat B000: lifts ['G000.l2'] differ from the record (G000.l2, G000.l3)
+  [PASS] transposed_map_G000.l3: refused | PROBLEM repeat B000: lifts ['G000.l2'] differ from the record (G000.l2, G000.l3)
+  [PASS] wrong_bank_row: refused | PROBLEM G004.l3: map to B004 fails H_lift = Z^T H_B Z, det +-1
+  [PASS] wrong_repeat_line_sign: refused | PROBLEM repeat B028: parent isometry or line sign fails
+  [PASS] unnormalized_line: refused | PROBLEM G004.l2 line or unit value differs from the certificate
+  [PASS] omitted_parent: refused | PROBLEM parent list is not G000-G145 in order
+  [PASS] damaged_parent_gram: refused | PROBLEM G004: ker(G mod 3) has dimension 1, not 2
+  [PASS] damaged_target_row: refused | PROBLEM G004.l3: recomputed REJECT at 6 (0 vs 2) differs from the certificate
+  [PASS] damaged_map_target_row: refused | PROBLEM G004.l3: map to B005 fails H_lift = Z^T H_B Z, det +-1
+  [PASS] deleted_lift_record: refused | PROBLEM G004.l1 missing from certificate
+  [PASS] broken_conservation_P000: refused | PROBLEM P000: conservation fails at exponent 1
+  [PASS] histogram_hides_a_pass_P001: refused | PROBLEM P001: a recorded count at exponent 12 equals the target
+  [PASS] planted_survivor_through_18: refused | PROBLEM P138: conservation fails at exponent 18
+  [PASS] survivor_count_at_18_set_to_target: refused | PROBLEM P138|100010011,010010011,001000010,000100010,000001101|101110000,010010100,000000001: first unequal exponent or counts differ from the record
+  [PASS] altered_child_hnf: refused | PROBLEM P138|100010011,010010011,001000010,000100010,000001101|101110000,010010100,000000001: M is not contained in K
+  [PASS] missing_parent_record_P193: refused | PROBLEM the scan records do not cover exactly the 194 parents
+  [PASS] deleted_survivor_record: refused | PROBLEM P138: 128 alive through 17 but 127 survivor records
+  [PASS] certificate_target_changed_at_18: refused | PROBLEM target theta differs from Theta(3n) of B000
+PASS identity_after (file identity only; proves no theorem)
+  PASS integrity: 41 files verified (hash identity only; proves no theorem)
+RESULT all: PASS
+
+## python -I -B reader.py interior --only-parents 4 91   (exit 3)
+INCOMPLETE interior (146 parents x 4 lines, Theta through 23)
+  B000 mod 3 = l l^T with l = [1, 0, 0, 0, 0, 0, 0, 0, 0]: e(x) = 2 l(x)^2 mod 3, exponents 0 or 2 mod 3
+  Theta(B000) 0..23 = [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 4, 4, 0, 8, 4, 0, 16, 8, 0, 24]
+  lifts=8 REJECT=6 ISOMETRIC=2 bank_rows_hit=2 repeat_records=28 maps=stored, verified
+  first unequal exponents: {10: 3, 11: 1, 23: 2}
+RESULT interior: INCOMPLETE

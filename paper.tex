@@ -1,0 +1,1021 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={bigjokker},pdftitle={Exactly 208 lattices share one rank-nine theta series},
+ pdfsubject={Computer-assisted research preprint, version 1.0.0},bookmarksnumbered=true}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\dep}[1]{\textup{[#1]}}
+
+\title{Exactly 208 lattices share one rank-nine theta series}
+\author{bigjokker}
+\date{Computer-assisted research preprint, version 1.0.0\\25 December 2026}
+
+\begin{document}
+\DeclareFontShape{OMX}{cmex}{m}{n}{<->cmex10}{}
+\maketitle
+
+\begin{abstract}
+The paper \cite{P1} exhibits $208$ pairwise nonisometric even lattices of rank nine and determinant $24^9$ with one
+common theta series $\Theta=1+2q^{11}+4q^{14}+4q^{15}+8q^{17}+\cdots$, lying in eight genera. We prove the converse:
+every positive definite lattice with theta series $\Theta$ is isometric to one of them. So exactly $208$ isometry
+classes have this series. The proof reduces an arbitrary such lattice at the prime three to a parent lattice whose
+series is $\theta(q)=\sum_n\Theta(3n)q^n$, sorts the parent by its dyadic rank string, covers the eight strings met by
+the $208$ classes with $146$ explicit parents and their $584$ lifts, and excludes the ninth string by a reduction at the
+prime two to $194$ explicit parents and an exact count of lattice vectors through degree $18$.
+The statement concerns this one series. It says nothing about other series of rank nine, and the largest number of
+genera met by one rank-nine theta series remains eight or nine, as in \cite{P1}.
+
+The proofs are computer-assisted. They combine hand arguments, exact finite computations whose programs are included,
+and cited theorems. AI systems assisted the author throughout. There is no independent human referee report.
+\end{abstract}
+
+\section{The theorem and the proof at a glance}\label{ld:sec:intro}
+
+A lattice here is a free abelian group with a positive definite symmetric bilinear form $B$; its theta series in
+the exponent $e(x)=B(x,x)/2$ is $\sum_x q^{e(x)}$. Let $H_0,\dots,H_{207}$ be the bank rows of \cite[Corollary~5.2,
+Theorem~5.12]{P1} (the file \texttt{data/rank9\_bank208.json}, SHA-256 \texttt{eb6651aa\dots}), and let $\Theta$ be
+their common theta series.
+
+\begin{maintheorem}\label{ld:thm:main}
+A positive definite lattice has theta series $\Theta$ if and only if it is isometric to one of $H_0,\dots,H_{207}$.
+These $208$ classes are pairwise distinct and lie in exactly eight genera.
+\end{maintheorem}
+
+\begin{remark}[scope]\label{ld:rem:scope}
+Theorem~\ref{ld:thm:main} classifies the lattices with one given series. It does not decide whether nine genera can
+share some other theta series of rank nine: for the largest number $g(9)$ of genera met by one theta series of rank
+nine, the bounds $8\le g(9)\le9$ of \cite[Theorem~A]{P1} are unchanged.
+Existence (the $208$ classes have series $\Theta$) is \cite[Corollary~5.2]{P1}; exhaustion is the new statement.
+\end{remark}
+
+\paragraph{Proof.} The classes $H_i$ have series $\Theta$, are pairwise nonisometric and lie in eight genera by
+\cite[Corollary~5.2 and Theorem~5.12]{P1}. Let $L$ be any lattice with series $\Theta$.
+\begin{enumerate}
+\item By Lemma~\ref{lem:normal}, $L$ is even of rank nine and determinant $24^9$. By Lemmas~\ref{lem:rankone}
+  and~\ref{lem:parent}, the vectors with $e(x)\equiv0\pmod3$ form a sublattice $M$ of index three and $G=B|_M/3$ is an
+  even lattice with series $\theta$. By Lemma~\ref{lem:return}, $L$ is a lift $L_u$ of $G$ along a line of the
+  radical plane of $G$ modulo three.
+\item By \cite[Theorem~2.4]{P1} applied to $G$ and the parent of $H_0$ (both have series $\theta$), the dyadic
+  rank string of $G$ is one of nine strings
+  (Lemma~\ref{op:lem:local}): the eight strings of the $208$ classes and the string $(2,1,1,1,1,1,2)$.
+\item If the string is one of the eight, then $G$ is isometric to one of the $146$ parents by
+  Theorem~\ref{op:thm:interior-cover} (which uses the classification recalled in Remark~\ref{op:rem:unimodular}), and by Corollary~\ref{cor:corr} and Theorem~\ref{ld:thm:lifts} the lift $L$ is
+  isometric to some $H_i$.
+\item If the string is $(2,1,1,1,1,1,2)$, then $F(F(G))$ is isometric to one of the $194$ parents
+  (Theorem~\ref{op:thm:endpoint-cover}), and transporting $G$ along such an isometry gives one of the labelled children
+  of that parent counted by the flag lemma (Section~\ref{fl:sec:flags}, necessity direction). Theorem~\ref{lf:thm:exclusion} shows that no such child has series $\theta$
+  through degree $18$. So this case does not occur.\qedhere
+\end{enumerate}
+
+\paragraph{How to read this paper.} Section~\ref{sec:three} proves the reduction at three.
+Section~\ref{op:sec:strings} lists the possible dyadic strings. Section~\ref{op:sec:interior} proves the interior
+cover and Section~\ref{sec:lifts} the $584$ lifts. Section~\ref{op:sec:endpoint} reduces the ninth string to $194$
+parents, Section~\ref{fl:sec:flags} proves the flag lemma and Section~\ref{lf:sec:exclusion} the exclusion at degree
+$18$. Section~\ref{ld:sec:verify} explains how to run the checks and Section~\ref{ld:sec:deps} lists what each step
+rests on.
+
+\section{The reduction at the prime three}\label{sec:three}
+\begin{lemma}[Normalization]\label{lem:normal}
+Let $(L,Q)$ be a positive definite quadratic lattice of rank $n$ whose ordinary theta series
+$\sum_{x\in L} q^{Q(x)}$ equals $\Theta$. Then $Q$ takes integer values on $L$, the bilinear form
+$B(x,y)=Q(x+y)-Q(x)-Q(y)$ is integral with even diagonal, $Q(x)=B(x,x)/2$, $n=9$ and
+$\det B = 24^9$.
+\end{lemma}
+
+\begin{proof}
+The series $\Theta$ has nonnegative integer exponents only, so $Q(L)\subset\mathbb Z_{\ge 0}$. Polarization gives
+$B(L,L)\subset\mathbb Z$ and $B(x,x)=2Q(x)\in2\mathbb Z$. Write $N(T)=\#\{x\in L: Q(x)\le T\}$, which the series
+determines. Counting lattice points in the ellipsoids $Q\le T$ gives
+$N(T)=\frac{(2\pi T)^{n/2}}{\Gamma(n/2+1)\sqrt{\det B}}+O(T^{(n-1)/2})$, so the series fixes $n$ and $\det B$.
+Both values are those of the bank row $H_0$, namely $n=9$ and $\det B=24^9=2^{27}3^9$.
+\end{proof}
+
+\begin{remark}
+We compare the exponent $Q$ of the rival with $e$ of $H_0$. If one uses $B(x,x)$ throughout, the target
+becomes $\Theta(q^2)$. Halving these exponents recovers our convention. The normalization uses the entire series.
+\end{remark}
+
+\begin{lemma}[Rank one modulo three]\label{lem:rankone}
+Every vector $x$ of every lattice with series $\Theta$ satisfies $e(x)\not\equiv1\pmod 3$, and the quadratic form
+$x\mapsto e(x)\bmod 3$ on $L/3L$ is $2\ell(x)^2$ for a nonzero linear form $\ell$.
+\end{lemma}
+
+\begin{proof}
+The map $q(x)=e(x)\bmod 3$ is well defined on $L/3L$, because $e(x+3y)=e(x)+3B(x,y)+9e(y)$. It is a quadratic form
+whose polar form is $B\bmod3$, and $2$ is a unit modulo $3$, so the rank of $q$ is the rank of $B\bmod 3$.
+For $H_0$ one checks $H\equiv \ell_0\ell_0^{\top}\pmod 3$ with $\ell_0=(1,0,\dots,0)$ (only the first diagonal
+entry, $46$, is nonzero modulo $3$), so $e(x)=2^{-1}x^{\top}Hx\equiv 2\ell_0(x)^2\pmod 3$ for every $x$. Hence $\Theta(t)=0$ for
+every $t\equiv1\pmod 3$, for the whole series. A rival $L$ has the same series, so its form $q$ on $L/3L$ never takes
+the value $1$. If $q$ had rank at least two it would contain a nondegenerate plane $\langle a,b\rangle$, whose values
+are $\{0,a,b,a+b\}$ if $a\ne b$ and $\{0,a,2a\}$ if $a=b$; both contain $1$. So $q$ has rank at most one. It is not
+zero, because $\Theta(11)=2$ and $11\equiv2\pmod 3$. Hence $q=c\,\ell^2$ with $\ell\ne0$, and $c=2$ because $q$ misses
+$1$.
+\end{proof}
+
+\begin{lemma}[The parent]\label{lem:parent}
+Let $M=\{x\in L: e(x)\equiv0\pmod 3\}$. Then $M=\ker\ell$ has index $3$ in $L$, the form $G=B|_M/3$ is even,
+integral and positive definite, $\theta_G(n)=\Theta(3n)$ for every $n\ge0$, and $\det G=\det B/3^7=2^{27}3^2$.
+At every prime $p\ne3$ the localizations satisfy $M_p=L_p$, so $G_p$ is $B_p$ scaled by the unit $1/3$.
+\end{lemma}
+
+\begin{proof}
+For $x,y\in M$ we have $e(x)\in3\mathbb Z$ and $B(x,y)=e(x+y)-e(x)-e(y)\in3\mathbb Z$, so $G$ is integral and
+$G(x,x)=2e(x)/3$ is even. Every vector with $e(x)\equiv0\pmod3$ lies in $M$, so
+$\theta_G(n)=\#\{x\in L:e(x)=3n\}=\Theta(3n)$. The index is $3$, so $\det B|_M=9\det B$ and
+$\det G=9\det B/3^9$.
+\end{proof}
+
+\begin{lemma}[Return along the radical plane]\label{lem:return}
+Let $G$ be as in Lemma~\ref{lem:parent}, in coordinates $M=\mathbb Z^9$. Then $R_G=\ker(G\bmod3)$ is a plane,
+$e_G(u)\equiv0\pmod3$ for $u\in R_G$, $q_G(u)=e_G(u)/3\bmod3$ is a well-defined nondegenerate quadratic form on $R_G$,
+and $L=M+\mathbb Z\,u/3$ with the form $3G$ for a line $\langle u\rangle\subset R_G$ with $q_G(u)=2$.
+Conversely every line $\langle u\rangle\subset R_G$ defines the even lattice $L_u=M+\mathbb Z\,u/3$, which
+depends only on the line. Choose the representative $u\in\{-1,0,1\}^9$ with first nonzero entry $u_i=1$.
+If $T$ is the identity with column $i$ replaced by $u/3$, then $H_u=3T^{\top}GT$ is a Gram matrix of $L_u$.
+\end{lemma}
+
+\begin{proof}
+Lemma~\ref{lem:rankone} gives exactly one unit elementary divisor of $B$ at $3$, and the others have valuation at
+least one with sum $9$, so they are $3$ (seven times) and $9$ (once). Hence $G\simeq\langle3\varepsilon\rangle\perp
+A\perp\langle3\delta\rangle$ over $\mathbb Z_3$ with $A$ unimodular of rank $7$, and $R_G$ is the plane of the two
+outer basis vectors $f,g$, with $q_G(f)=(3\varepsilon/2)/3=\varepsilon/2$ and $q_G(g)=\delta/2$: the form on $R_G$ is
+$\langle\varepsilon/2,\delta/2\rangle$, nondegenerate. For $u\in R_G$, $Gu\equiv0\pmod3$ gives $u^{\top}Gu\equiv0$,
+hence $e_G(u)\equiv0\pmod 3$ since $2$ is a unit; so $q_G$ is integer-valued, and it is well defined because
+$e_G(u+3w)=e_G(u)+3u^{\top}Gw+9e_G(w)$ with $u^{\top}Gw\equiv0\pmod3$.
+Since $L/M\simeq\mathbb Z/3$, $L=M+\mathbb Zv$ with $v=u/3$ and $u\in\mathbb Z^9\setminus3\mathbb Z^9$; integrality of
+$B(v,x)=u^{\top}Gx$ is automatic, and $e(v)=e_G(u)/3$ is an integer by Lemma~\ref{lem:normal}. For $x=m+kv$,
+$e(x)=3e_G(m)+k\,u^{\top}Gm+k^2e(v)$. If $Gu\not\equiv0\pmod 3$, some $m$ gives $e(m+v)\equiv0\pmod 3$ with
+$m+v\notin M$, against $M$ being the zero set. So $u\bmod3\in R_G$ and $e(x)\equiv k^2q_G(u)\pmod3$, and
+Lemma~\ref{lem:rankone} forces $q_G(u)=2$. Conversely, for any $u\in R_G$ the norm of $u/3$ in the metric $3G$ is
+$u^{\top}Gu/3=2e_G(u)/3\in2\mathbb Z$ and $B(u/3,\mathbb Z^9)=u^{\top}G\mathbb Z^9\subset\mathbb Z$, so $L_u$
+is even and integral. It is unchanged by $u\mapsto -u$ and by $u\mapsto u+3w$ with $w\in M$. Since $u_i=1$,
+$e_i=3(u/3)-\sum_{j\ne i}u_je_j$, so the columns of $T$ form a basis of $L_u$, and its Gram matrix for the form $3G$
+is $3T^{\top}GT$.
+\end{proof}
+
+\begin{corollary}[Upper-bound correspondence]\label{cor:corr}
+If every even positive definite $G$ of rank nine with $\theta_G=\theta$ that arises in Lemma~\ref{lem:parent} is
+isometric to an entry $G'$ of a finite list, then every rival is isometric to a lift $L_{u'}$ of some list entry
+$G'$ along a line of $R_{G'}$ with $q_{G'}(u')=2$. Lines with $q\ne2$ fail at exponent $11$ at the latest.
+\end{corollary}
+
+\begin{proof}
+An isometry $\varphi:G'\to G$ carries $R_{G'}$ onto $R_G$ and $q_{G'}$ to $q_G$, and it extends to
+$L_{\varphi^{-1}(u)}\to L_u$. If $q_G(u)=0$, every vector of $L_u$ has $e\equiv0\pmod3$; if $q_G(u)=1$, none has
+$e\equiv2\pmod3$; in both cases the coefficient at $11$ vanishes, while $\Theta(11)=2$.
+\end{proof}
+
+\section{The dyadic strings of the parent}\label{op:sec:strings}
+
+Throughout this section and the next two, $G$ is an even positive definite integral lattice of rank nine with
+$\theta_G(n)=\Theta(3n)$ for all $n$, as produced by the reduction at three. Its bilinear form is $b$ and its exponent
+is $e(x)=b(x,x)/2$. For an integral lattice $J$ in a rational quadratic space with bilinear form $\beta$ put
+\[
+  F_\beta(J)=J+\tfrac12\bigl(J\cap 4J^{\#}\bigr),
+\]
+where the dual is taken with respect to $\beta$. A string lists the ranks of the $2$-adic Jordan constituents by
+scale, starting at scale $2^0$. A constituent is odd if its form divided by the scale takes an odd value, and even
+otherwise.
+
+\begin{lemma}\label{op:lem:F}
+Let $J$ be integral for $\beta$ with Jordan splitting $J_2=\bigoplus_j A_j$, an orthogonal sum in which $A_j$ has Gram
+matrix $2^jU_j$ with $U_j$ unimodular over $\mathbb Z_2$. Then $F_\beta(J)$ is integral, $F_\beta(J)_p=J_p$ for every
+odd prime $p$, and $F_\beta(J)_2=A_0\oplus A_1\oplus\bigoplus_{j\ge2}\tfrac12A_j$. Hence the constituent of scale
+$2^s$ is $A_s\oplus\tfrac12 A_{s+2}$ for $s=0,1$, and just $\tfrac12 A_{s+2}$ for $s\ge2$.
+It is odd if and only if at least one of the indicated summands is odd. In particular
+$\det F_\beta(J)=2^{-2(r_2+r_3+\cdots)}\det J$, where $r_j$ is the rank of $A_j$.
+\end{lemma}
+
+\begin{proof}
+Because the splitting is orthogonal, the dual and the intersection split along it: $A_j^{\#}=2^{-j}A_j$, so
+$A_j\cap4A_j^{\#}=2^{\max(0,2-j)}A_j$, and half of it is $2A_0$, $A_1$, or $\frac12A_j$ for $j\ge2$. At an odd prime
+$4J^{\#}_p\supseteq J_p$ and $\frac12$ is a unit, so nothing changes. Integrality follows from the displayed splitting.
+\end{proof}
+
+\begin{lemma}\label{op:lem:local}
+$\det G=2^{27}\cdot 9$. Over $\mathbb Z_3$ the lattice $G$ has Jordan constituents of ranks $7$ and $2$ at the scales
+$1$ and $3$, with determinant classes a nonsquare and a square. The $2$-adic string of $G$ is one of the nine strings
+\begin{gather*}
+ (0,1,1,5,1,1),\ (0,1,2,3,2,1),\ (0,1,3,2,1,2),\ (0,2,1,3,1,2),\ (0,2,2,1,2,2),\\
+ (0,2,1,2,3,1),\ (0,3,1,1,1,3),\ (0,1,3,1,3,1),\ (2,1,1,1,1,1,2),
+\end{gather*}
+and its constituents at the scales $2^1,\dots,2^5$ are odd while all others are even.
+\end{lemma}
+
+\begin{proof}
+Let $G_{\mathrm{ref}}$ be the zero-set parent of the bank row $H_0$. By the reduction at three its series is
+$\theta$, and a direct computation from its Gram matrix gives the stated determinant, the $3$-adic data, the string
+$(0,1,1,5,1,1)$, and odd constituents exactly at the scales $2^1,\dots,2^5$. The marked sites of \cite{P1} are the
+scales of the odd constituents, so $S=\{1,\dots,5\}$. Apply \cite[Theorem~2.4, parts 1 and 2]{P1} to $G$ and
+$G_{\mathrm{ref}}$: they have the same determinant, the same $\mathbb Z_p$-classes for odd $p$, the same set $S$, and
+the same values $h(k)=\sum_{j<k}(k-j)r_j$ for $k\notin S$. Since $S$ is the set of scales of odd constituents, the
+constituents of $G$ at the scales in $S$ are odd and all others are even, so $r_j$ is even for $j\notin S$ and
+positive for $j\in S$. For $k\ge7$ the value $h(k)$ is $9k-27$; since $\sum r_j=9$ and $\sum jr_j=27$, this gives
+$\sum_{j\ge k+1}(j-k)r_j=0$, so $r_j=0$ for $j\ge8$. Then $h(6)=27+r_7$, and $h(6)=27$ (as $6\notin S$) gives $r_7=0$. With $r_0,r_6$ even, $r_1,\dots,r_5\ge1$, $\sum r_j=9$ and $\sum jr_j=27$, write $r_j=1+s_j$ for
+$1\le j\le5$. If $r_0=r_6=0$ then $\sum s_j=4$ and $\sum js_j=12$, which has exactly the eight solutions listed first.
+If $r_0=r_6=2$ then all $s_j=0$. Every other choice of $(r_0,r_6)$ violates one of the two sums.
+\end{proof}
+
+\section{The eight interior strings}\label{op:sec:interior}
+
+\begin{proposition}\label{op:prop:interior-chain}
+Let $G$ have one of the eight interior strings. Put $\beta=b/2$ and let $B$ be the lattice of $G$ with the form $\beta$;
+it is integral with string $(a,b,c,d,e)$ at the scales $2^0,\dots,2^4$, all constituents odd. Then $P=F_\beta(B)$ has
+type $(a+c,b+d,e)$, all odd; $H=F_\beta(P)$ has type $(9-p,p)$, both odd, with $p=b+d\in\{2,4,6\}$; and there is an
+integral $W\supset H$ of index $2^{p/2}$, odd and unimodular at two, of determinant $9$.
+\end{proposition}
+
+\begin{proof}
+The interior strings have $r_0=0$, so every entry of a Gram matrix of $G$ is even and $B$ is integral. The types follow
+from Lemma~\ref{op:lem:F} twice. For $W$: the half pairing $\beta/2\bmod 2$ on the radical of $\beta\bmod2$ on
+$H/2H$ is nondegenerate and odd of even dimension $p$, hence has an orthonormal basis; the sums of disjoint pairs of
+basis vectors span a $p/2$-dimensional subspace on which the half pairing vanishes, and adjoining the halves of lifts
+gives an integral $W$ of determinant $2^p\cdot9/4^{p/2}$.
+\end{proof}
+
+\begin{lemma}\label{op:lem:glue-W}
+Every lattice $W$ of rank nine and determinant $9$, odd and unimodular at two, with the $3$-adic class of $B$ in
+Proposition~\ref{op:prop:interior-chain}, is isometric to the orthogonal complement of a primitive sublattice with Gram
+matrix $\mathrm{diag}(3,3)$ in an odd unimodular lattice of rank $11$.
+\end{lemma}
+
+\begin{proof}
+The discriminant bilinear form of $W$ is $\langle\tfrac13,\tfrac13\rangle$, from its scale-three constituent of rank two
+with square determinant class, and $-\langle\tfrac13,\tfrac13\rangle\simeq\langle\tfrac23,\tfrac23\rangle\simeq
+\langle\tfrac13,\tfrac13\rangle$ over $\mathbb F_3$. This is also the form of $\mathrm{diag}(3,3)$. Gluing along an
+anti-isometry gives an integral unimodular overlattice of rank $11$. Indeed, the graph has order $9$,
+so the determinant drops from $81$ to $1$. As the graph meets each factor only in zero, each original
+summand is primitive and is the full orthogonal complement of the other. Oddness follows from $W$.
+\end{proof}
+
+\begin{remark}[Outside input]\label{op:rem:unimodular}
+The odd unimodular positive definite lattices of rank $11$ are $\mathbb Z^{11}$ and $E_8\perp\mathbb Z^3$, and those of
+rank $12$ are $\mathbb Z^{12}$, $E_8\perp\mathbb Z^4$ and $D_{12}^+$.
+Here is the argument of \cite[eq.~(1) and p.~5]{Elkies}. Split off unit vectors until a unimodular summand of
+rank $m$ with no unit vectors remains. If $m>0$, its number of roots (vectors of norm two) is
+$2m(23-m)\ge22m$. Even if the roots do not span, some irreducible component therefore has at least
+$22$ roots per rank. Up to rank $12$ the root-system table leaves only $E_8$ and $D_{12}$.
+The former splits by unimodularity, leaving at most four dimensions, which must be zero by the same bound.
+The latter has full rank and index two. Of the three nonzero discriminant classes, the vector class would
+give a unit vector, while a sign change exchanges the two spinor classes. This gives $D_{12}^+$.
+
+A separate local check with \cite{OSCAR} gave the same lists by genus enumeration and exact mass.
+This auxiliary check is unnecessary for the proof.
+\end{remark}
+
+\begin{lemma}\label{op:lem:reverse-interior}
+In Proposition~\ref{op:prop:interior-chain}:
+\begin{enumerate}
+\item $H/2W=V^{\perp}$ for a totally isotropic $V\subset W/2W$ of dimension $p/2$ containing a class of norm
+$2\bmod4$;
+\item $P/2H$ contains the radical of $\beta\bmod2$ on $H/2H$ and projects onto a nondegenerate $(a+c)$-space $A$ of
+the quotient by the radical, with $A$ and $A^{\perp}$ odd;
+\item $2P\subset B$, hence $\#\{y\in P:\beta(y,y)=m\}\le\theta(4m)$ for every $m\ge1$;
+\item $U=B/2P$ meets $Z$, the radical of the half pairing on the radical $R$ of $\beta\bmod2$ on $P/2P$, only in zero;
+$U\cap R$ projects onto a nondegenerate $b$-space $D$ of $R/Z$ with $D$ and $D^{\perp}$ odd; $U$ projects onto a
+nondegenerate $a$-space of $(P/2P)/R$ which is odd with odd orthogonal complement; and
+$\sum_{v\in U}\#\{x\in v+2P:\beta(x,x)=n\}=\theta(n)$ for every $n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For the first assertion, split $H_2=A_0\perp U_1$ into its unimodular and scale-two parts.
+The construction enlarges only $U_1$, giving $W_2=A_0\perp U'_1$ with $U'_1$ unimodular and $2U'_1\subseteq U_1$.
+Thus $V=U_1/2U'_1$ has dimension $p/2$ and is totally isotropic for the bilinear pairing on $U'_1/2U'_1$.
+It equals its perpendicular there. The odd type of $U_1$ gives a vector of norm $2\bmod4$, and the
+image of $H$ in $W/2W$ is $(A_0/2A_0)\oplus V=V^\perp$. For the second assertion, in the passage
+$P\to H$ the scale-four part joins the unimodular part after halving. The scale-two part maps onto
+the radical and the original unimodular part gives $A$ of statement 2.
+
+For the last two assertions, if
+$B_2=V_0\oplus2V_1\oplus4V_2\oplus8V_3\oplus16V_4$, then $P_2=(V_0\oplus V_2)\oplus2(V_1\oplus V_3)\oplus4V_4$, the
+radical $R$ is the image of $2(V_1\oplus V_3)\oplus4V_4$, $Z$ is the image of $4V_4$, and $U$ is the image of
+$V_0\oplus2V_1$. Statement 3 holds because the vectors $2y$ lie in $B$ and have $\beta(2y,2y)=4\beta(y,y)$, and the
+last sum in statement 4 is the series of $B$, since $B$ is the full preimage of $U$.
+\end{proof}
+
+\begin{theorem}\label{op:thm:interior-cover}
+Every $G$ with $\theta_G=\theta$ and an interior string is isometric to at least one of the $146$ matrices
+in \texttt{data/interior\_parents.json}. This is a covering assertion.
+\end{theorem}
+
+\begin{proof}[Computation]
+Every condition below is used only as a necessary one, so each enumerated set contains all lattices that can occur;
+and wherever a set is reduced to orbits, the group is generated by explicitly checked automorphisms, so its orbits
+refine the orbits of the full automorphism group and one representative per orbit still covers every isometry class.
+By Lemma~\ref{op:lem:glue-W} and Remark~\ref{op:rem:unimodular}, $W$ is a complement of $\mathrm{diag}(3,3)$ in
+$\mathbb Z^{11}$ or $E_8\perp\mathbb Z^3$: five complements, four classes. Lemma~\ref{op:lem:reverse-interior}
+statement 1 gives all $H$, then statements 2 and 3 all admissible $P$, and statement 4 a superset of all $B/2P$,
+enumerated without repetition: $259{,}655{,}168$ subspaces in all, of which $31{,}696$ pass the series test through
+exponent $11$, in $495$ orbits. Every orbit was checked to have the right type and $F_\beta(B)=P$, and its series was
+computed through exponent $20$. The $146$ orbits equal to $\theta$ through $20$ are matched one each, by explicit
+integral isometries, to the $146$ matrices of the list; the other $349$ differ from $\theta$ at an exponent between
+$12$ and $20$. No subspace agreeing with $\theta$ through $20$ is left unmatched.
+\end{proof}
+
+\section{The 584 lifts of the interior parents}\label{sec:lifts}
+
+Let $G_0,\dots,G_{145}$ be the interior parents of Section~\ref{op:sec:interior} (the file
+\texttt{data/interior\_parents.json}, in this order). For each $G_g$ the radical $R_g=\ker(G_g\bmod3)$ is a plane
+(also checked directly on each matrix), so it has four lines. We label them $\ell=0,1,2,3$ by the lexicographic order of their
+representatives $u\in\{-1,0,1\}^9$ with first nonzero entry $+1$, and write $G_g.\ell$ for the lift $L_u$ with the
+Gram matrix $H_u=3T^{\top}G_gT$ of Lemma~\ref{lem:return}.
+
+\begin{theorem}\label{ld:thm:lifts}
+Of the $584$ lifts $G_g.\ell$, exactly $348$ have a theta series different from $\Theta$, and each of them differs
+from $\Theta$ at an exponent $t\le23$. Each of the other $236$ is isometric to one of $H_0,\dots,H_{207}$ by an
+explicit integral matrix $Z$ with $Z^{\top}H_iZ=H_u$ and $\det Z=\pm1$. Every $H_i$ occurs. Exactly $28$ of
+the $H_i$ occur twice, each time for the two admissible lines of one parent.
+\end{theorem}
+
+\begin{proof}
+The unit value $q(u)=e_{G}(u)/3\bmod 3$ is $1$ on two lines and $2$ on two lines of every parent; it never vanishes,
+so each radical plane carries an anisotropic binary form. For a line with $q(u)=1$ the lift has no exponent
+$\equiv2\pmod3$, so it differs from $\Theta$ at $11$ at the latest (Corollary~\ref{cor:corr}); the computation finds
+the first difference at $10$ or $11$. All remaining statements are exact finite computations, by enumeration of the vectors with $e(x)\le23$ in each lift and in each
+$H_i$ (Fincke--Pohst enumeration \cite{FP1985} on an LLL-reduced basis \cite{LLL1982} in rational arithmetic, each count
+checked by evaluating
+$e(x)$ on the found vectors). The first exponent at which a lift differs from $\Theta$, with the number of lifts,
+is
+\[
+\begin{array}{c|ccccc}
+t & 10 & 11 & 14 & 17 & 23\\\hline
+\text{lifts} & 208 & 98 & 36 & 4 & 2
+\end{array}
+\]
+and the certificate stores both counts at that exponent for every lift. For the $236$ lifts whose series agrees with
+$\Theta$ through $23$, an exhaustive search over the images of nine independent short vectors finds an isometry to
+a bank row; the stored matrix $Z$ is checked by the identity $Z^{\top}H_iZ=H_u$ and $\det Z=\pm1$. For $208$
+of these lifts $Z$ is the identity: every bank row is, entry for entry, the Gram matrix $H_u$ of one lift (the data of
+\cite{P1} omit the parent indices and lines). The other $28$ maps are nontrivial.
+Theorem~\ref{ld:thm:lifts} uses no premise that the series of a lift agrees with $\Theta$ beyond $23$: agreement
+through $23$ is only the trigger for the search, and isometry to $H_i$ gives the whole series.
+\end{proof}
+
+\begin{example}[a pass and the last close failure]\label{ld:ex:lifts}
+The parent $G_4$ (string $12321$) has lines with unit values $(1,1,2,2)$. The lifts $G_4.0$ and $G_4.1$ differ from
+$\Theta$ at $t=10$ ($2$ vectors against $0$). The lifts $G_4.2$ and $G_4.3$ are equal as Gram matrices to $H_4$ and
+$H_5$ (the identity map). The parent $G_{91}$ has no admissible lift in the bank: its two lines with $q=2$ give series
+that agree with $\Theta$ through $22$ and have $20$ and $28$ vectors of exponent $23$, against $\Theta(23)=24$.
+A short prefix is therefore never accepted as a pass: these two lifts agree with $\Theta$ on $23$ coefficients.
+\end{example}
+
+\begin{remark}[repeats]
+For each of the $28$ bank rows met twice, the two lifts come from one parent $G$, and the composite of the two maps
+restricts to an automorphism $\varphi$ of $G$ with $\varphi(u)\equiv\pm u'\pmod 3$, where $u,u'$ represent the two
+lines. The certificate stores $\varphi$ and the sign. Only the line matters: $u$ and $-u$ define the same lift.
+\end{remark}
+
+\section{The ninth string}\label{op:sec:endpoint}
+
+\begin{proposition}\label{op:prop:endpoint-chain}
+Let $G$ have string $(2,1,1,1,1,1,2)$. Put $K=F_b(G)$, $P=F_b(K)$ and $M=F_b(P)$. Then $K$, $P$, $M$ are integral of
+types $32112$ (odd, odd, odd, odd, even), $432$ (odd, odd, even) and $63$ (odd, odd), with determinants
+$2^{15}\cdot9$, $2^7\cdot9$ and $2^3\cdot9$ and the $3$-adic class of $G$. There is an integral $R\supset M$ of index two
+with $2R\subset M$, of type $81$ (odd, odd) and determinant $18$.
+\end{proposition}
+
+\begin{proof}
+The types and determinants follow from Lemma~\ref{op:lem:F} applied three times. For $R$: the radical of $b\bmod2$ on
+$M/2M$ is the image of the scale-two constituent, of dimension three, and the half pairing $b/2\bmod2$ on it is
+nondegenerate and odd, hence has an orthonormal basis $r_1,r_2,r_3$. For lifts, $w=\tilde r_1+\tilde r_2$ satisfies
+$b(w,M)\subset2\mathbb Z$ and $b(w,w)\equiv2+2\equiv0\pmod4$, so $R=M+\mathbb Z\,w/2$ is integral of determinant $72/4$.
+It contains vectors of odd norm, so its scale-one constituent is odd, and its scale-two constituent has rank one.
+\end{proof}
+
+\begin{lemma}\label{op:lem:glue-R}
+Every $R$ as in Proposition~\ref{op:prop:endpoint-chain} is isometric to the orthogonal complement of a primitive
+sublattice with Gram matrix $\mathrm{diag}(2,3,3)$ in an odd unimodular lattice of rank $12$.
+\end{lemma}
+
+\begin{proof}
+The discriminant bilinear form of $R$ is $\langle\tfrac12\rangle\perp\langle\tfrac13,\tfrac13\rangle$: the $2$-part
+comes from the scale-two constituent $\langle2u\rangle$ with $u$ odd, and the $3$-part from the scale-three
+constituent of rank two with square determinant class. The lattice $\mathrm{diag}(2,3,3)$ has the same form, and
+$-\langle\tfrac12\rangle=\langle\tfrac12\rangle$ and $-\langle\tfrac13,\tfrac13\rangle\simeq\langle\tfrac13,\tfrac13\rangle$.
+Gluing along an anti-isometry gives an integral unimodular overlattice in which $\mathrm{diag}(2,3,3)$ is primitive
+with orthogonal complement exactly $R$; it is odd because $R$ is.
+\end{proof}
+
+\begin{remark}
+A complement of rank two would not do: it would have the form $3T$ with $\det T=2$, that is $\mathrm{diag}(3,6)$,
+whose $3$-part has a nonsquare determinant class.
+\end{remark}
+
+\begin{lemma}\label{op:lem:reverse-endpoint}
+In Proposition~\ref{op:prop:endpoint-chain}, $M=\{x\in R:\varphi(x)=0\}$ for a nonzero linear form
+$\varphi:R/2R\to\mathbb F_2$. Further, $P/2M$ is the preimage in $M/2M$ of $\pi^{\perp}$, where $\pi$ is a
+nondegenerate alternating plane of $X=(M/2M)/\mathrm{rad}$ for the form $b\bmod2$.
+\end{lemma}
+
+\begin{proof}
+The first statement is $[R:M]=2$ with $2R\subset M$. For the second, take a Jordan splitting
+$P_2=V_0\oplus2V_1\oplus4V_2$ with $V_0,V_1$ odd and $V_2$ even unimodular. Then $M_2=V_0\oplus2V_1\oplus V_2$, the
+radical of $b\bmod2$ on $M/2M$ is the image of $2V_1$, $X$ is the image of $V_0\oplus V_2$, and $P/2M$ is the image of
+$V_0\oplus2V_1$. So $P/2M$ contains the radical and projects onto the image of $V_0$, whose orthogonal complement in
+$X$ is the image of $V_2$: a nondegenerate alternating plane.
+\end{proof}
+
+\begin{theorem}\label{op:thm:endpoint-cover}
+For every $G$ with $\theta_G=\theta$ and string $(2,1,1,1,1,1,2)$ the lattice $F_b(F_b(G))$ is isometric to one of
+$194$ pairwise nonisometric lattices of type $432$. The intermediate lists for $R$ and $F_b(P)$ contain $11$ and
+$34$ classes respectively. These counts describe the covering sets.
+\end{theorem}
+
+\begin{proof}[Computation]
+As in Theorem~\ref{op:thm:interior-cover}, every condition is used only as a necessary one and orbits are taken under
+groups generated by explicitly checked automorphisms. By Lemma~\ref{op:lem:glue-R} and Remark~\ref{op:rem:unimodular},
+every $R$ is a complement of a primitive $\mathrm{diag}(2,3,3)$ in $\mathbb Z^{12}$, $E_8\perp\mathbb Z^4$ or
+$D_{12}^+$. Ordered orthogonal pairs of vectors of norm three were reduced to orbits, and every vector of norm two
+orthogonal to both was then taken: $980$ triples, all primitive, whose complements form $11$ isometry classes. Of the
+$511$ index-two sublattices of each class (all contain $2R$), $126$ have type $63$; they form $34$ classes. For each of
+these, the $80$ nondegenerate alternating planes of Lemma~\ref{op:lem:reverse-endpoint} give lattices that all satisfy
+$F_b(P)=M$ and have type $432$; they form $194$ classes. Classes were separated by complete backtracking over the
+vectors of the required norms and identified by explicit integral isometries $Z$ with $Z^{\top}AZ=A'$. As a control,
+all $651$ planes of $X$ were tried, and exactly the same lattices pass. The $194$ classes agree one to one, by explicit
+isometries, with the parents of the earlier endpoint panel, and likewise $11$ and $34$ for its two lower lists.
+\end{proof}
+
+\section{The flag lemma}\label{fl:sec:flags}
+
+This section is local at the prime two. It describes, for an integral lattice $L$, all sublattices $J$ with
+$2L\subseteq J\subseteq L$ and $F(J)=L$, where
+\[
+  F(J)=J+\tfrac12\bigl(J\cap 4J^{\#}\bigr),\qquad J^{\#}=\{y\in \Q J : B(y,J)\subseteq\Z\}.
+\]
+All statements hold for lattices over $\Z$ and over $\Z_2$. The operation $F$ commutes with completion, it is the
+identity at the odd primes, and a lattice $J$ with $2L\subseteq J\subseteq L$ is the preimage of the subspace
+$J/2L$ of $L/2L$. So nothing is lost by working over $\Z_2$ inside the proofs, and no orthogonal splitting over
+$\Z$ is ever used.
+
+\subsection{Jordan constituents}\label{fl:sub:jordan}
+
+Over $\Z_2$ an integral lattice has orthogonal splittings $L=L_0\perp L_1\perp\cdots\perp L_t$ in which $L_j$ is
+zero or $2^j$-modular, that is, $2^{-j}B$ is unimodular on $L_j$. We call $L_j$ \emph{even} if
+$B(x,x)\in 2^{j+1}\Z_2$ for all $x\in L_j$, and \emph{odd} otherwise. A constituent of odd rank is odd. The
+\emph{type} of $L$ is the list of the ranks $r_j(L)=\operatorname{rank}L_j$ together with the set of indices $j$
+for which $L_j$ is even.
+
+\begin{lemma}\label{fl:lem:jordan}
+The type of $L$ does not depend on the splitting. Put $L^{(j)}=L\cap 2^jL^{\#}$ for $j\ge0$ and $L^{(-1)}=L$. Then
+$r_j(L)=\dim_{\F_2}L^{(j)}/\bigl(L^{(j+1)}+2L^{(j-1)}\bigr)$, and $L_j$ is even if and only if
+$B(x,x)\in2^{j+1}\Z_2$ for all $x\in L^{(j)}$.
+\end{lemma}
+
+\begin{proof}
+For a splitting as above, $L^{(j)}=\bigl(\bigoplus_{i<j}2^{j-i}L_i\bigr)\perp\bigl(\bigoplus_{i\ge j}L_i\bigr)$. Hence
+$L^{(j+1)}+2L^{(j-1)}=\bigl(\bigoplus_{i<j}2^{j-i}L_i\bigr)\perp 2L_j\perp\bigl(\bigoplus_{i>j}L_i\bigr)$, and the quotient
+is $L_j/2L_j$. For $x=\sum_{i<j}2^{j-i}a_i+\sum_{i\ge j}a_i$ with $a_i\in L_i$ we have
+$B(x,x)=\sum_{i<j}4^{j-i}B(a_i,a_i)+\sum_{i\ge j}B(a_i,a_i)$. The terms with $i<j$ lie in $2^{2j-i}\Z_2\subseteq
+2^{j+1}\Z_2$ and those with $i>j$ lie in $2^{i}\Z_2\subseteq2^{j+1}\Z_2$. So $B(x,x)\equiv B(a_j,a_j)$ modulo
+$2^{j+1}$, which proves the second claim. Both descriptions are free of the splitting.
+\end{proof}
+
+For a splitting of $J$ the definition gives at once
+\begin{equation}\label{fl:eq:F}
+  F(J)=J_0\perp J_1\perp\tfrac12J_2\perp\tfrac12J_3\perp\cdots ,
+\end{equation}
+because $J\cap4J^{\#}=4J_0\perp2J_1\perp J_2\perp J_3\perp\cdots$. Thus $F$ halves exactly the constituents of
+scale at least four, and $\tfrac12J_{j+2}$ is $2^{j}$-modular.
+
+\subsection{The binary filtration}\label{fl:sub:filtration}
+
+Let $V=L/2L$ and let $b_0$ be the form $B$ modulo two on $V$. Let $R$ be the radical of $b_0$. For $r,r'\in R$ with
+lifts $\tilde r,\tilde r'\in L$ put
+\[
+   b_1(r,r')=\tfrac12B(\tilde r,\tilde r')\bmod 2 .
+\]
+This is well defined: $B(\tilde r+2x,\tilde r')/2=B(\tilde r,\tilde r')/2+B(x,\tilde r')$, and $B(x,\tilde r')$
+is even because $r'$ lies in $R$. Let $Z$ be the radical of $b_1$, and put $X=V/R$ and $Y=R/Z$. The forms $b_0$ on
+$X$ and $b_1$ on $Y$ are nondegenerate. For a splitting of $L$ we have $X=L_0/2L_0$, $Y=L_1/2L_1$ and
+$Z=\bigoplus_{j\ge2}L_j/2L_j$, with the forms $B$ and $\tfrac12B$ modulo two.
+
+For a lattice $J$ with $2L\subseteq J\subseteq L$ write
+\[
+   U=J/2L,\qquad W=U\cap R,\qquad A=\text{the image of $U$ in $X$},\qquad D=\text{the image of $W$ in $Y$}.
+\]
+A subspace is called \emph{even} if the form restricted to it is alternating, and \emph{odd} otherwise. Orthogonal
+complements are taken in $X$ for $b_0$ and in $Y$ for $b_1$.
+
+\begin{lemma}[criterion]\label{fl:lem:criterion}
+Let $2L\subseteq J\subseteq L$. Then $F(J)=L$ if and only if
+\begin{enumerate}
+\item[(a)] $A$ is nondegenerate for $b_0$,
+\item[(b)] $U\cap Z=0$, and
+\item[(c)] $D$ is nondegenerate for $b_1$.
+\end{enumerate}
+Equivalently, the radical of $b_0$ restricted to $U$ is exactly $W$, and $b_1$ restricted to $W$ is nondegenerate.
+\end{lemma}
+
+\begin{proof}
+All lattices in the definition of $F(J)$ contain $4L$, so we may work in $L/4L$. Put $Q=J\cap4J^{\#}$. Since $J$ is
+generated by $2L$ and by lifts $\tilde u$ of the elements $u$ of $U$,
+\[
+   Q=\{x\in L:\ x\bmod 2L\in W\ \text{and}\ B(x,\tilde u)\equiv0\ (\mathrm{mod}\ 4)\ \text{for all }u\in U\}.
+\]
+Indeed $B(x,2L)\subseteq4\Z$ says that the class of $x$ lies in $R$, and $x\in J$ says that it lies in $U$.
+The equality $F(J)=L$ means $Q+2J=2L$.
+
+The inclusion $2L\subseteq Q+2J$ holds if and only if $V=U+\{y\in V:2\tilde y\in Q\}$. The second space is the
+orthogonal complement $U^{\perp}$ of $U$ in $V$ for $b_0$, so the condition is $U+U^{\perp}=V$, that is
+$A+A^{\perp}=X$, that is (a).
+
+The inclusion $Q\subseteq2L$ fails if and only if some $w\ne0$ in $W$ has a lift $x=\tilde w+2\tilde y$ in $Q$.
+This means $\tfrac12B(\tilde w,\tilde u)\equiv b_0(y,u)$ modulo two for all $u\in U$. The left side is a linear
+functional $\lambda_w$ on $U$, and its restriction to $W$ is $b_1(w,\cdot)$. The functionals $b_0(y,\cdot)$ on $U$
+with $y\in V$ are exactly the functionals that vanish on $W$, because $b_0$ is a perfect pairing on $X$. So the
+inclusion fails if and only if some $w\ne0$ in $W$ has $b_1(w,W)=0$. Hence $Q\subseteq 2L$ if and only if $b_1$ is
+nondegenerate on $W$, which is the conjunction of (b) and (c).
+\end{proof}
+
+\begin{lemma}[type]\label{fl:lem:type}
+Let $2L\subseteq J\subseteq L$ with $F(J)=L$. Then (a), (b) and (c) of Lemma~\ref{fl:lem:criterion} hold,
+$\dim U=\dim A+\dim D$, and the types of $J$ and $L$ are related as follows.
+\begin{enumerate}
+\item $r_0(J)=\dim A$, and $J_0$ is even if and only if $A$ is even.
+\item $r_1(J)=\dim D$, and $J_1$ is even if and only if $D$ is even.
+\item $r_2(J)=r_0(L)-\dim A$, and $J_2$ is even if and only if $A^{\perp}$ is even.
+\item $r_3(J)=r_1(L)-\dim D$, and $J_3$ is even if and only if $D^{\perp}$ is even.
+\item For $j\ge2$: $r_{j+2}(J)=r_j(L)$, and $J_{j+2}$ is even if and only if $L_j$ is even.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Choose a splitting of $J$. By \eqref{fl:eq:F},
+\[
+  L=\bigl(J_0\perp\tfrac12J_2\bigr)\perp\bigl(J_1\perp\tfrac12J_3\bigr)\perp\tfrac12J_4\perp\tfrac12J_5\perp\cdots
+\]
+is a splitting of $L$ with constituents of scales $1,2,4,8,\dots$. So $2L=2J_0\perp2J_1\perp J_2\perp J_3\perp\cdots$
+and $U=J_0/2J_0\oplus J_1/2J_1$. In the description of $X$, $Y$, $Z$ given above for this splitting of $L$, the
+space $A$ is the image of $J_0$ in $X=L_0/2L_0$, the space $W$ is the image of $J_1$, it meets $Z$ in zero, and
+$D$ is the image of $J_1$ in $Y=L_1/2L_1$. The forms on $A$ and $D$ are the reductions of the unimodular forms $B$
+on $J_0$ and $\tfrac12B$ on $J_1$. This gives (a), (b), (c) and items 1 and 2. The images of $\tfrac12J_2$ in $X$
+and of $\tfrac12J_3$ in $Y$ are the orthogonal complements of $A$ and $D$, with the reductions of the unimodular
+forms $B$ on $\tfrac12J_2$ and $\tfrac12B$ on $\tfrac12J_3$. Comparing with the type of $L$, which does not depend on
+the splitting by Lemma~\ref{fl:lem:jordan}, gives items 3, 4 and 5.
+\end{proof}
+
+\subsection{The two steps of the endpoint chain}\label{fl:sub:rows}
+
+We write a type as its list of ranks, for example $(4,3,2)$, and name the even constituents separately.
+
+\begin{corollary}\label{fl:cor:rows}
+\begin{enumerate}
+\item Let $M$ have type $(2,1,1,1,1,1,2)$ with exactly the first and the last constituent even. Then $K=F(M)$ has
+  type $(3,2,1,1,2)$ with exactly the last constituent even, and $P=F(K)$ has type $(4,3,2)$ with exactly the last
+  constituent even. Moreover $2P\subseteq K\subseteq P$ and $2K\subseteq M\subseteq K$.
+\item Let $P$ have type $(4,3,2)$ with exactly the last constituent even, and let $2P\subseteq J\subseteq P$. Then
+  $F(J)=P$ and $J$ has type $(3,2,1,1,2)$ with exactly the last constituent even if and only if $U=J/2P$ lies in
+  \[
+    \mathcal U_1(P)=\{U:\ \text{(a), (b), (c) hold},\ \dim A=3,\ \dim D=2,\ D\ \text{odd}\}.
+  \]
+  This set has $8\cdot3\cdot2^{13}=196{,}608$ elements, all of dimension five.
+\item Let $K$ have type $(3,2,1,1,2)$ with exactly the last constituent even, and let $2K\subseteq J\subseteq K$.
+  Then $F(J)=K$ and $J$ has type $(2,1,1,1,1,1,2)$ with exactly the first and the last constituent even if and only
+  if $U=J/2K$ lies in
+  \[
+    \mathcal U_2(K)=\{U:\ \text{(a), (b), (c) hold},\ \dim A=2,\ A\ \text{even},\ \dim D=1\}.
+  \]
+  This set has $1\cdot2\cdot2^{14}=32{,}768$ elements, all of dimension three.
+\item In the situation of item 2 let $K=J$ and $H=K/2P$. Then $Z_K=2P/2K$, the reduction $K/2K\to H$ identifies
+  $X_K$ with $A$ and $Y_K$ with $D$ as spaces with forms, and $\mathcal U_2(K)$ consists of the subspaces of $K/2K$
+  that map isomorphically onto one of the three-dimensional subspaces $I$ of $H$ with the following properties:
+  $b_0$ is alternating on $I$, the image of $I$ in $X_P$ is a nondegenerate plane, and $I\cap R_P=\{0,w\}$ with
+  $b_1(w,w)=1$. There are eight such $I$, and each has $|\operatorname{Hom}(I,Z_K)|=16^3$ lifts.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Item 1. By \eqref{fl:eq:F} the constituents of $F(M)$ are $M_0\perp\tfrac12M_2$, $M_1\perp\tfrac12M_3$,
+$\tfrac12M_4$, $\tfrac12M_5$, $\tfrac12M_6$, of ranks $3,2,1,1,2$. Constituents of odd rank are odd, $M_1\perp
+\tfrac12M_3$ contains the odd line $M_1$, and $\tfrac12M_6$ is even because $M_6$ is. The same computation for
+$K$ gives ranks $3+1$, $2+1$, $2$ with the last constituent even and the first two odd. The inclusions are read
+off from \eqref{fl:eq:F}.
+
+Item 2. If $F(J)=P$ and $J$ has the stated type, Lemma~\ref{fl:lem:type} gives (a), (b), (c), $\dim A=r_0(J)=3$,
+$\dim D=r_1(J)=2$ and $D$ odd. Conversely let $U\in\mathcal U_1(P)$. Then $F(J)=P$ by
+Lemma~\ref{fl:lem:criterion}, and by Lemma~\ref{fl:lem:type} the ranks of $J$ are $3$, $2$, $4-3$, $3-2$, $2$. The
+constituents of ranks $3$, $1$, $1$ are odd, $J_1$ is odd because $D$ is, and $J_4$ is even because $P_2$ is.
+For the count, the forms on $X$ and $Y$ are nondegenerate and not alternating ($P_0$ is odd and $\dim Y=3$), so
+they have orthonormal bases. A hyperplane of $X\cong\F_2^4$ is nondegenerate exactly when its normal vector has
+odd weight: eight hyperplanes. A plane of $Y\cong\F_2^3$ is nondegenerate exactly when its normal has odd weight,
+and it is then odd unless the normal is $(1,1,1)$: three planes. Given $A$ and $D$, the space $W$ is the graph of a
+linear map $D\to Z$ and $U/W$ is the graph of a linear map $A\to R/W$: $2^{2\cdot2}\cdot2^{3\cdot3}$ choices.
+
+Item 3. The same argument. Here $X\cong\F_2^3$ and $Y\cong\F_2^2$ with orthonormal bases ($\dim X$ is odd and $K_1$
+is odd). The only even nondegenerate plane of $X$ is the one normal to $(1,1,1)$, and its complement is an odd
+line. A nondegenerate line of $Y$ is spanned by one of the two vectors of weight one. The ranks of $J$ are
+$2,1,3-2,2-1,1,1,2$, with $J_0$ even because $A$ is, and $J_6$ even because $K_4$ is. The graphs number
+$2^{1\cdot4}\cdot2^{2\cdot5}$.
+
+Item 4. In the splitting of $P$ used in the proof of Lemma~\ref{fl:lem:type}, $2P/2K$ is the image of
+$K_2\perp K_3\perp K_4$, which is $Z_K$, and $X_K=K_0/2K_0$, $Y_K=K_1/2K_1$ are $A$ and $D$ with the forms $B$ and
+$\tfrac12B$ modulo two. A subspace $U'$ of $K/2K$ meets $Z_K$ in zero exactly when it maps isomorphically onto its
+image $I$ in $H$. Its image in $X_K=A$ is the image of $I$ in $X_P$, and $U'\cap R_K$ maps onto $I\cap W=I\cap R_P$.
+So the conditions defining $\mathcal U_2(K)$ are the stated conditions on $I$; note that $b_0(x,x)=0$ for
+$x\in R_P$, so $b_0$ is alternating on $I$ exactly when it is alternating on the image of $I$ in $X_P$. The images
+are counted by the two lines of $D$ and the four linear maps from the even plane of $A$ to the quotient of $D$ by
+the line.
+\end{proof}
+
+\begin{remark}[what the upper bound uses]\label{fl:rem:direction}
+The exclusion of the ninth string uses only the direction from the child to the parent: item 1 of
+Corollary~\ref{fl:cor:rows} and the ``only if'' parts of items 2 to 4. These rest on \eqref{fl:eq:F} and
+Lemma~\ref{fl:lem:jordan} alone, through Lemma~\ref{fl:lem:type}. They say that a lattice $M$ of the type in item 1
+with $F(F(M))=P$ is the preimage of some $U_2\in\mathcal U_2(K)$, where $K$ is the preimage of some
+$U_1\in\mathcal U_1(P)$. An enumeration is therefore complete as soon as it contains, for every parent $P$, every
+element of $\mathcal U_1(P)$ and, for each of them, every lift of each of the eight images of item 4. The converse
+direction (Lemma~\ref{fl:lem:criterion} and the ``if'' parts), the orthonormal bases and the numbers $196{,}608$
+and $32{,}768$ are not needed for an upper bound: a labelled choice that failed to be a child of the stated type
+would still be a sublattice of $P$, and it is compared with $\theta$ like every other. They serve as checks: they
+show that the enumeration has no superfluous element and fix the number
+$194\cdot196{,}608\cdot32{,}768=1{,}249{,}835{,}483{,}136$ of labelled choices. The same lattice may carry several
+labels.
+\end{remark}
+
+\begin{remark}[data needed from a parent]\label{fl:rem:mod4}
+The sets $\mathcal U_1(P)$ and the images of item 4 depend only on the filtration $V\supseteq R\supseteq Z$ and on
+the forms $b_0$ and $b_1$, hence only on the Gram matrix of $P$ modulo four. The type of $P$ needs it modulo eight
+(Lemma~\ref{fl:lem:jordan} for the last constituent). No reduction of $P$ or of $K$ to a normal form enters the
+statement; a change of basis that is invertible modulo two transports all of these sets.
+\end{remark}
+
+\section{The exclusion at degree eighteen}\label{lf:sec:exclusion}
+
+This section proves the endpoint exclusion for the single target series of this paper. It uses only the
+194 endpoint Gram matrices $P_{000},\dots,P_{193}$ (zero-based positions in the list of endpoint parents) and the
+series $\Theta$ of one bank lattice. The local inverse steps are those of the flag lemma. Every computation below is
+an exact integer computation.
+
+\paragraph{Conventions.} For a lattice with bilinear Gram matrix $B$ we write $e(x)=x^{\top}Bx/2$. For a child
+$M$ of a parent $P$ we put $\theta_M(n)=\#\{x\in M:e(x)=n\}$, counting the zero vector once and $x$ and $-x$
+separately. The target is $\theta(n)=\Theta(3n)$, where $\Theta$ is the series of the bank row $H_0$ in the
+exponent $e$. Enumerating the bank row gives
+\[
+ (\theta(n))_{0\le n\le 18}=(1,0,0,0,0,4,4,8,8,20,32,48,64,68,108,128,166,204,232).
+\]
+``Through $T$'' means for all $n=0,1,\dots,T$.
+
+\subsection{Binary data of a parent}
+
+Let $P$ be an endpoint parent, $V=P/2P$, and $b_0=B\bmod 2$ on $V$. Let $R=\operatorname{rad}b_0$, let
+$b_1(r,r')=B(\tilde r,\tilde r')/2\bmod 2$ on $R$ (lifts in $\{0,1\}^9$), and let $Z=\operatorname{rad}b_1$.
+For every parent $\dim R=5$ and $\dim Z=2$. We fix lifts $x_1,\dots,x_4$ of an orthonormal basis of $V/R$ for $b_0$,
+vectors $y_1,y_2,y_3\in R$ forming an orthonormal basis of $R/Z$ for $b_1$, and the reduced echelon basis $z_1,z_2$ of
+$Z$. Here $\lambda(w)\in\{0,1\}^9$ denotes the $0/1$ lift of $w\in\mathbb F_2^9$.
+
+\begin{lemma}\label{lf:lem:first}
+The binary flags $U$ of dimension $5$ satisfying the first row of the flag lemma are in bijection with the data
+$(a,k,\varphi,\psi)$. Here $a\in\mathbb F_2^4$ has odd weight and gives $A=a^\perp$ in the coordinates of the $x_i$. The
+index $k\in\{1,2,3\}$ gives $D=e_k^\perp$ in the coordinates of the $y_i$. The map $\varphi\colon D\to Z$ is linear,
+and $W=U\cap R$ is its graph. The map $\psi\colon A\to C_W$ is linear, with $C_W=\langle y_k,z_1,z_2\rangle$. There are
+$8\cdot3\cdot2^4\cdot2^9=196{,}608$ such flags.
+\end{lemma}
+
+\begin{proof}
+In $V/R\cong\mathbb F_2^4$ with the standard form, a hyperplane has nondegenerate restriction exactly when its
+normal $a$ has odd weight, and then the restriction is not alternating. In $R/Z\cong\mathbb F_2^3$ the
+nondegenerate planes are the $e_k^\perp$ and $(111)^\perp$, and the last of these is alternating. Since $U\cap Z=0$,
+the projection $U\cap R\to R/Z$ is injective, so $U\cap R$ is the graph of a unique $\varphi$. The quotient
+$U/(U\cap R)$ maps isomorphically onto $A$ and is the graph of a unique $\psi$ into the complement $C_W$ of
+$W$ in $R$. Conversely every choice of data gives a flag satisfying the first row.
+\end{proof}
+
+For every parent, testing all 3,309,747 five-dimensional subspaces of $V$ against the conditions of the first row,
+written directly from the definitions, selects exactly the 196,608 flags of the lemma (all 194 parents).
+
+\begin{lemma}\label{lf:lem:carry}
+Let $u_1,\dots,u_5$ be the basis of $U$ given by the data and $v_1,\dots,v_4=x(a),y_k,z_1,z_2$, where $x(a)$ is the
+vector with coordinates $a$ in the basis $x_1,\dots,x_4$. Write $K$ for the preimage of $U$ in $P$. For $x\in K$ write
+$x\bmod 4=\bar x+2t$ with $\bar x,t\in\{0,1\}^9$. Let $\varepsilon\in\mathbb F_2^5$ be the coordinates of $\bar x$
+in the basis $u_1,\dots,u_5$. Let $\gamma(\bar x)$ be the vector of second binary digits of the integer sum
+$\sum_i\varepsilon_i\lambda(u_i)$, and let $Q_U(w)$ be the $v$-part of $w$ in the basis $(u,v)$. Then
+$(\varepsilon,Q_U(t+\gamma(\bar x)))$ are the coordinates of $x+2K$ with respect to the
+$\mathbb Z_{(2)}$-basis $\lambda(u_1),\dots,\lambda(u_5),2\lambda(v_1),\dots,2\lambda(v_4)$ of $K$.
+\end{lemma}
+
+\begin{proof}
+Let $s=\sum_i\varepsilon_i\lambda(u_i)$. Then $s\equiv\lambda(\bar x)+2\gamma(\bar x)\pmod 4$, so $x-s=2q$ with
+$q\equiv t+\gamma(\bar x)\pmod 2$. The vector $q-\sum_jQ_U(q)_j\lambda(v_j)$ lies in $K$. Hence
+$2q\equiv2\sum_jQ_U(q)_j\lambda(v_j)\pmod{2K}$.
+\end{proof}
+
+In these coordinates $2P/2K=\{(0,\zeta)\}$ is the radical of the half-form on the radical of $K/2K$. The quotient
+of $K/2K$ by its radical is $U/W$ with $b_0$, and the middle layer is $W$ with $b_1$. A vector $x$ of the
+child $M$ is therefore tested modulo $4P$ with every carry taken into account.
+
+\begin{lemma}\label{lf:lem:second}
+Fix a first flag. The flags $U'\subset K/2K$ satisfying the second row of the flag lemma are in bijection with
+the data $(\delta,\sigma_1,\sigma_2,\zeta_0,\zeta_1,\zeta_2)$. Here $\delta\in\{u_4,u_5\}$ is one of the two odd vectors
+of $W$ and $w$ is the other. The $\sigma_i$ lie in $\mathbb F_2$ and the $\zeta_i$ in $\mathbb F_2^4$, and
+\[
+ U'=\big\langle(\delta,\zeta_0),\ (a'_1+\sigma_1w,\zeta_1),\ (a'_2+\sigma_2w,\zeta_2)\big\rangle ,
+\]
+where $a'_1,a'_2$ span the even plane of $U/W$. There are $2\cdot2^2\cdot16^3=32{,}768$ such flags.
+\end{lemma}
+
+\begin{proof}
+An alternating plane of $U/W\cong I_3$ lies in the even part, which is a plane, so the projection of $U'$ is unique.
+The intersection $U'\cap\operatorname{rad}$ is a line projecting to an odd vector of $W\cong I_2$, so it is spanned by
+$(\delta,\zeta_0)$. The lifts of $a'_1,a'_2$ are unique in the complement $\{(\varepsilon,\zeta):\varepsilon\in\langle
+w\rangle\}$ of this line in the radical.
+\end{proof}
+
+For one sampled first flag of every parent, testing all 788,035 three-dimensional subspaces of $K/2K$, in the
+basis of the Hermite normal form of $K$, against the second row selects exactly the 32,768 flags of the lemma
+(all 194 parents).
+
+\paragraph{Counting.} Let $h_K(c,n)$ be the number of $x\in K$ in the class $c$ with $e(x)=n$. For
+$\beta\in\mathbb F_2^3$ the eight classes of $U'$ are
+$c_\beta=(\beta_0\delta+\beta_1(a'_1+\sigma_1w)+\beta_2(a'_2+\sigma_2w),\ \beta_0\zeta_0+\beta_1\zeta_1+\beta_2\zeta_2)$.
+Hence
+\begin{equation}\label{lf:eq:sum}
+ \theta_M(n)=\sum_{\beta\in\mathbb F_2^3}h_K(c_\beta,n).
+\end{equation}
+Every element of $U'$ has its first component in the even part of $U$, so $M$ is even.
+
+\subsection{The exact computation}
+
+The vectors of $P$ with $x^{\top}Px\le36$ are enumerated by an integer Schur-complement recursion.
+Number coordinates from $0$ to $8$. Let $D_i$ be the determinant of the leading $i$-by-$i$ block ($D_0=1$),
+and $N_i$ be $D_i$ times the Schur complement after removing that block, retaining the original indices.
+For fixed later coordinates set $E_i=x_{\ge i}^{\top}N_i x_{\ge i}$, $E_9=0$ and
+$p_i=\sum_{j>i}(N_i)_{ij}x_j$. Completing the square gives
+$D_{i+1}E_i=(D_{i+1}x_i+p_i)^2+D_iE_{i+1}$.
+Thus all possible $x_i$ lie in the integer interval
+\[
+  |D_{i+1}x_i+p_i|\le\left\lfloor\sqrt{D_i(36D_{i+1}-E_{i+1})}\right\rfloor.
+\]
+Every norm is evaluated again directly. For each first flag the table $h_K$ is built exponent by exponent. For
+each of the eight projections of $U'$ to $U$ and its $16^3$ lifts, \eqref{lf:eq:sum} is evaluated either by
+bit-sliced integer counters over all lifts or by direct sums. The counter widths are bounded so that no counter can
+overflow. A labelled pair is recorded by its first exponent of disagreement and the count it got there.
+
+\begin{theorem}\label{lf:thm:exclusion}
+For every endpoint parent $P_{000},\dots,P_{193}$ and every labelled pair $(U,U')$ of flags satisfying the two
+rows of the flag lemma, the child $M$ satisfies $\theta_M(n)\neq\theta(n)$ for some $n\le18$. This covers
+1,249,835,483,136 labelled pairs. Exactly 256 of them agree with $\theta$ through $17$: 128 over $P_{138}$
+and 128 over $P_{144}$. Each of these has $\theta_M(18)=234$, while $\theta(18)=232$.
+\end{theorem}
+
+\begin{proof}
+Lemmas \ref{lf:lem:first} and \ref{lf:lem:second} enumerate every labelled pair, and \eqref{lf:eq:sum} gives
+$\theta_M$. The exact computation over all 194 parents gives the counts in Table~\ref{lf:tab:first}. Every pair
+that agrees through $17$ was rebuilt as a lattice from the Hermite normal forms of $K$ and $M$. Its series was
+counted again by membership of every short vector of $P$ and by enumeration of the Gram matrix of $M$. Both
+counts agree with \eqref{lf:eq:sum}. All of these pairs satisfy $F(M)=K$ and $F(K)=P$, and every $M$ is even of
+determinant $2^{27}3^2$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rr|rr}
+first unequal $n$ & labelled pairs & first unequal $n$ & labelled pairs\\\hline
+1 & 12,040,061,072 & 10 & 61,143,284\\
+2 & 96,578,208,052 & 11 & 8,752,604\\
+3 & 233,594,084,668 & 12 & 1,387,776\\
+4 & 485,757,046,700 & 13 & 225,128\\
+5 & 310,608,176,156 & 14 & 135,136\\
+6 & 81,205,641,168 & 15 & 9,200\\
+7 & 23,492,670,024 & 16 & 40,936\\
+8 & 6,064,368,460 & 17 & 192\\
+9 & 423,532,324 & 18 & 256\\
+\end{tabular}
+\caption{Labelled pairs by first exponent of disagreement with $\theta$, summed over all 194 parents. No pair
+agrees through $18$, and the total is 1,249,835,483,136.}\label{lf:tab:first}
+\end{table}
+
+\paragraph{Controls.} A fast kernel and a naive kernel without early exit give equal results on sampled first flags,
+for all 32,768 second flags each. A target planted from a real child over $P_{138}$ is recovered with the same
+filters. So is one planted from a random child over $P_{077}$. A change of the planted target by $\pm2$ at one
+exponent, a change of parent, a dropped carry and a reversed target each change the outcome. After the computation was
+frozen, its per-parent counts of exact agreement depth $10\le d\le17$ and $d\ge18$ were compared with an earlier
+independent raw computation. They agree for all 194 parents.
+
+\section{A second check of the last step}\label{f5:sec:dual}
+
+Theorem~\ref{lf:thm:exclusion} is closest to failing at $256$ labelled children, which agree with $\theta$ through
+exponent $17$ and have $234$ vectors against $232$ at exponent $18$. This section gives an independent reason why
+these $256$ lattices are not on $\theta$. It is a check of that one step and not a premise of
+Theorem~\ref{lf:thm:exclusion}.
+
+\subsection{The dyadic dual}
+
+Let $L$ be an even positive definite lattice of rank $n$ with form $B$, exponent $e(x)=B(x,x)/2$, dual $L^{\#}$ and
+discriminant group $D=L^{\#}/L$. Assume that $D=D_2\oplus D_c$, where $D_2$ is a $2$-group and $cD_c=0$ for an odd
+integer $c\ge1$. The \emph{dyadic dual} of $L$ is
+\[
+   L^{(2)}=\{y\in L^{\#}:\ 2^{j}y\in L\ \text{for some }j\ge0\}=L+cL^{\#} .
+\]
+We also need $L_c=L^{\#}\cap c^{-1}L$. Then $L_c/L=D_c$, and $L^{(2)}$ is the dual of $L_c$, because the dual of an
+intersection is the sum of the duals. Put $\mathbf e(t)=\exp(2\pi it)$ and
+$\Theta_L(\tau)=\sum_{x\in L}\mathbf e(e(x)\tau)$ for $\tau$ in the upper half plane; for a lattice that is not
+integral, such as $L^{(2)}$, the same formula is used with rational exponents.
+
+\begin{lemma}[classical]\label{f5:lem:dual}
+Let $L$ and $L'$ be even positive definite lattices of the same rank. Assume that both satisfy the hypothesis above
+with the same odd $c$, and that $2^{k}e$ is integer-valued on $L^{(2)}$ and on $L'^{(2)}$ for one $k\ge0$. If
+$\Theta_L=\Theta_{L'}$, then $\Theta_{L^{(2)}}=\Theta_{L'^{(2)}}$.
+\end{lemma}
+
+This is the lattice form of an Atkin--Lehner involution. We give the short proof, since
+the rank is odd in our application and no theory of modular forms of half-integral weight is needed for it.
+
+\begin{proof}
+Choose $w$ prime to $c$ and integers $a,b$ with $a\cdot2^{k}w-bc=1$, and put $d=2^{k}w$. For $\tau$ in the upper half
+plane let $\tau^{*}=(a\tau+b)/(c\tau+d)=a/c-1/(c(c\tau+d))$. Since $e(x+cz)\equiv e(x)\pmod c$ for $x,z\in L$,
+\[
+   \Theta_L(\tau^{*})=\sum_{r\in L/cL}\mathbf e\bigl(a\,e(r)/c\bigr)\sum_{x\in r+cL}\mathbf e\bigl(-e(x)/(c(c\tau+d))\bigr).
+\]
+Apply Poisson summation to the inner sum. The dual of $cL$ is $c^{-1}L^{\#}$, the Gaussian
+$x\mapsto\mathbf e(-e(x)/(c(c\tau+d)))$ has transform
+$y\mapsto(c(c\tau+d)/i)^{n/2}\,\mathbf e\bigl(e(y)\,c(c\tau+d)\bigr)$ (principal branch), and the shift by $r$ contributes
+$\mathbf e(B(r,y))$. Writing the dual vectors as $y/c$ with $y\in L^{\#}$ we get
+\begin{equation}\label{f5:eq:poisson}
+   \Theta_L(\tau^{*})=\frac{(c(c\tau+d)/i)^{n/2}}{c^{n}\sqrt{\det L}}\sum_{y\in L^{\#}}S_L(y)\,\mathbf e\bigl(e(y)\tau\bigr),
+   \qquad S_L(y)=\sum_{r\in L/cL}\mathbf e\Bigl(\frac{a\,e(r)+B(r,y)+d\,e(y)}{c}\Bigr).
+\end{equation}
+
+\emph{Support.} Expanding $|S_L(y)|^2$ as a double sum over $r=r'+z$ and $r'$, the sum over $r'$ of
+$\mathbf e(aB(r',z)/c)$ is $c^{n}$ if $B(z,L)\subseteq c\Z$ and $0$ otherwise. The first case means $z=cz'$ with
+$z'\in L_c$. For such $z'$ the number $c\,e(z')$ is an integer: $2c\,e(z')=B(z',cz')$ and $c^2e(z')=e(cz')$ are
+integers and $c$ is odd. Hence
+\[
+   |S_L(y)|^2=c^{n}\sum_{z'\in L_c/L}\mathbf e\bigl(B(z',y)\bigr),
+\]
+which is $c^{n}|D_c|$ if $B(y,L_c)\subseteq\Z$, that is if $y\in L^{(2)}$, and $0$ otherwise.
+
+\emph{Phase.} Let $y\in L^{(2)}$. For $y'\in L^{(2)}$ the number $2^{k}B(y,y')=2^{k}(e(y+y')-e(y)-e(y'))$ is an
+integer, so $2^{k}y$ lies in the dual $L_c$ of $L^{(2)}$ and in $L^{(2)}$, hence in $L$. Choose integers $t,m$ with
+$ct=1+2^{k}m$ and put $l_0=2^{k}my\in L$. Then $B(r,y)=t\,cB(r,y)-B(r,l_0)$, so
+$\mathbf e(B(r,y)/c)=\mathbf e(-B(r,l_0)/c)$ for $r\in L$. With $a'a\equiv1\pmod c$ we have
+$a\,e(r)-B(r,l_0)\equiv a\,e(r-a'l_0)-a'e(l_0)\pmod c$, and $r\mapsto r-a'l_0$ permutes $L/cL$. Therefore
+\[
+   S_L(y)=\mathbf e\Bigl(\frac{d\,e(y)-a'e(l_0)}{c}\Bigr)\,g_L,\qquad g_L=\sum_{r\in L/cL}\mathbf e\bigl(a\,e(r)/c\bigr).
+\]
+Write $e(y)=j/2^{k}$ with $j\in\Z$. Then $d\,e(y)=wj$ and $e(l_0)=2^{k}m^2j$, so the exponent is
+$(w-a'2^{k}m^2)\,j/c$. From $2^{k}m\equiv-1$ we get $2^{k}m^2\equiv(2^{k})^{-1}\pmod c$, and from $ad-bc=1$ we get
+$w\equiv a'(2^{k})^{-1}\pmod c$. So the exponent is an integer and $S_L(y)=g_L$ for every $y\in L^{(2)}$. By the
+first step $|g_L|^2=c^{n}|D_c|\ne0$.
+
+\emph{Conclusion.} By \eqref{f5:eq:poisson},
+$\Theta_L(\tau^{*})=C_L\,(c(c\tau+d)/i)^{n/2}\,\Theta_{L^{(2)}}(\tau)$ with $C_L=g_L/(c^{n}\sqrt{\det L})\ne0$, and
+likewise for $L'$ with the same $a,b,c,d$. If $\Theta_L=\Theta_{L'}$, then
+$C_L\Theta_{L^{(2)}}=C_{L'}\Theta_{L'^{(2)}}$. Both series have constant term $1$, so $C_L=C_{L'}$ and the series are
+equal.
+\end{proof}
+
+\subsection{Application to this series}
+
+For a lattice $L$ as in Lemma~\ref{f5:lem:dual} with $k=6$ let $L^{*}$ be $L^{(2)}$ with the form $64B$; it is an even
+lattice. The lemma applies with $c=3$ and $k=6$ to the interior parents and to every lattice $M$ of the ninth string
+that can occur: by Section~\ref{op:sec:strings} the $3$-part of the discriminant group is $(\Z/3)^2$, and in a
+$2$-adic Jordan splitting $M=\bigoplus_j M_j$ the dyadic dual is $\bigoplus_j2^{-j}M_j$, on which $e$ takes values in
+$2^{-j-1}\Z_2$ for the odd constituents ($j\le5$) and in $2^{-j}\Z_2$ for the even ones ($j\le6$). The same
+splitting shows that $M^{*}$ has the string $(2,1,1,1,1,1,2)$ again, with the first and last constituent even, and
+the determinant of $M$.
+
+Let $G_{\mathrm{ref}}$ be the parent of the bank row $H_0$. Its series is $\theta$ by Lemma~\ref{lem:parent}. A direct count
+gives the first coefficients of $\Theta_{G_{\mathrm{ref}}^{*}}$:
+\[
+   1,\,0,\,0,\,0,\,0,\,4,\,4,\,8,\,8\qquad\text{at the exponents }0,\dots,8 .
+\]
+By Lemma~\ref{f5:lem:dual} every lattice $M$ of the ninth string with series $\theta$ has the same coefficients for
+$M^{*}$. In contrast, each of the $256$ labelled children agreeing through exponent $17$ has
+\emph{ten} vectors of exponent $8$ in $M^{*}$. There are $128$ children over each of $P_{138}$ and $P_{144}$.
+
+\paragraph{Reproducing the count.}
+In the coordinates of each child with Gram matrix $J$, the lattice $M^{(2)}$ has a basis obtained by
+taking the column Hermite form of the generators $[I\mid 3J^{-1}]$. Indeed $M^{(2)}=M+3M^\#$,
+since multiplication by three kills the odd part of $M^\#/M$ and is invertible on its dyadic part.
+The reader checks the determinant and the dimension of the kernel modulo three before using this fact.
+For the resulting rational basis $T$, it enumerates $x\in\mathbb Z^9$ with
+$x^{\top}(64T^{\top}JT)x\le16$, including equality. The reference uses the same procedure starting from
+$J=D^\top H_0D/3$ with $D=\mathrm{diag}(3,1,\ldots,1)$.
+
+This gives a second test of the final $256$ using their stored bases. It uses no counts at exponent $18$.
+The full scan through $17$ is still needed to identify these survivors. The proof of
+Theorem~\ref{lf:thm:exclusion} stands independently of this section.
+
+\section{How to check the results}\label{ld:sec:verify}
+
+The edition contains the paper, its \TeX{} source, the data files and a reader written in standard-library Python
+(version $3.10$ or later), which runs offline and writes nothing. From the extracted folder:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Command & What it does\\
+\midrule
+\texttt{python -I -B integrity.py} & file identity only; proves no theorem\\
+\texttt{python -I -B reader.py example} & the worked example of Section~\ref{sec:lifts}, from the matrices\\
+\texttt{python -I -B reader.py interior} & recompute $584$ lifts and verify all stored maps\\
+\texttt{python -I -B reader.py endpoint} & the exclusion certificate of Section~\ref{lf:sec:exclusion}\\
+\texttt{python -I -B reader.py dual} & scaled duals of all $256$ survivors (Section~\ref{f5:sec:dual})\\
+\texttt{python -I -B reader.py damage} & damaged inputs, each of which must be refused\\
+\texttt{python -I -B reader.py all} & all of the above\\
+\bottomrule
+\end{tabular}
+\end{center}
+Exit status $0$ means PASS, $1$ failure and $3$ an incomplete run. Status $2$ signals incorrect usage
+or a failed initial identity check. The reader recomputes the lifts, checks their maps and recomputes
+the series through the stated bounds for the surviving children and their scaled duals. It tests the
+histograms for internal consistency. Establishing exhaustiveness requires the full scan.
+The covers of Sections~\ref{op:sec:interior}
+and~\ref{op:sec:endpoint} are not part of the fast reader; they are checked by the full regeneration
+\texttt{regen/cover}.
+
+\paragraph{Full regeneration.} Two programs under \texttt{regen/} regenerate the large computations from the same
+data files and compare their results field by field with the stored certificates.
+\texttt{regen/endpoint} repeats the scan of Section~\ref{lf:sec:exclusion} over all $1{,}249{,}835{,}483{,}136$
+labelled children; it needs \texttt{numpy} and \texttt{numba} and takes about one core-hour ($428$~s with eight worker processes on the machine used, peak memory
+$1.8$~GB; roughly a quarter of an hour on an ordinary four-core laptop).
+\texttt{regen/cover} repeats the cover computations of Sections~\ref{op:sec:interior} and~\ref{op:sec:endpoint};
+it needs \texttt{numpy} and takes about $17$ minutes on one core of the machine used (roughly half an hour on
+a laptop core). Their README files give the commands and the versions used.
+
+\section{Dependencies, prior work and AI assistance}\label{ld:sec:deps}
+
+\subsection{What each step rests on}
+The proof of Theorem~\ref{ld:thm:main} has the steps of Section~\ref{ld:sec:intro}. The table lists, for each, the
+kind of argument and every outside input. ``Computation'' means an exact finite computation whose program is part of
+this edition; ``certificate'' means stored output that the reader checks without regenerating it.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.28\textwidth}p{0.3\textwidth}p{0.36\textwidth}@{}}
+\toprule
+Step & Kind & Rests on\\
+\midrule
+Normalization, rank one modulo three, the parent, the return (Section~\ref{sec:three}) & hand; one direct computation &
+lattice-point asymptotics; $H_0\equiv\ell\ell^{\top}\pmod3$ (computed); binary forms over $\F_3$\\
+The nine dyadic strings (Section~\ref{op:sec:strings}) & hand and computation & \cite[Theorem~2.4]{P1} applied to $G$ and
+the parent of $H_0$\\
+Interior cover by $146$ parents (Section~\ref{op:sec:interior}) & computation & the odd unimodular lattices of
+rank $11$ (Remark~\ref{op:rem:unimodular}, using \cite{Elkies});
+necessary conditions of Lemma~\ref{op:lem:reverse-interior}; maps checked by matrix identities\\
+The $584$ lifts (Section~\ref{sec:lifts}) & computation with certificate & Sections~\ref{sec:three}
+and~\ref{op:sec:interior}, the bank of \cite{P1}\\
+Endpoint cover by $194$ parents (Section~\ref{op:sec:endpoint}) & computation & the odd unimodular lattices of
+rank $12$ (Remark~\ref{op:rem:unimodular}, using \cite{Elkies});
+necessary conditions of Lemma~\ref{op:lem:reverse-endpoint}; maps checked by matrix identities\\
+Flag lemma (Section~\ref{fl:sec:flags}) & hand & none (necessity direction only)\\
+Exclusion at degree $18$ (Section~\ref{lf:sec:exclusion}) & computation with certificate & none beyond the flag
+lemma and the endpoint cover. Full regeneration uses NumPy and Numba\\
+The $208$ classes: series, distinctness, eight genera & cited & \cite[Corollary~5.2, Theorem~5.12]{P1}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Prior work}
+The $208$ classes, their common series and the eight genera are from \cite{P1}, which states explicitly that it does
+not claim exhaustion. Internal notes of the author before \cite{P1} contained the reduction at three, the two parent
+lists and an earlier endpoint search. The present edition supplies executable checks of the covers
+and a full regeneration of the endpoint search.
+\subsection{AI assistance}
+AI systems assisted the author with the research, the proofs, the programs, the tests and the writing. Separate implementations were compared for several finite steps. No independent human referee has reviewed this edition.
+
+\begin{thebibliography}{99}
+\sloppy
+
+\bibitem{P1} bigjokker, \emph{How many genera can one theta series meet?}, preprint,
+version 1.0.0, 25 December 2026, Zenodo, \href{https://doi.org/10.5281/zenodo.25637876}{doi:10.5281/zenodo.25637876};
+source \url{https://github.com/bigjokker/genera-of-one-theta-series}, tag v1.0.0 (commit \texttt{4ce5842d}). The
+bank file \texttt{data/rank9\_bank208.json} of that edition has SHA-256 beginning \texttt{eb6651aa73ac67fb}; the full
+value is in \texttt{VERIFY.md}.
+
+\bibitem{FP1985} U. Fincke and M. Pohst, Improved methods for calculating vectors of short length in a lattice,
+including a complexity analysis, \emph{Math. Comp.} \textbf{44} (1985), 463--471.
+
+\bibitem{LLL1982} A. K. Lenstra, H. W. Lenstra and L. Lov\'asz, Factoring polynomials with rational coefficients,
+\emph{Math. Ann.} \textbf{261} (1982), 515--534.
+
+\bibitem{Elkies} N. D. Elkies,
+\emph{Positive-definite integral lattices generated by vectors of norm at most 2},
+Math 272y lecture notes, Harvard University (2019), especially
+\href{https://people.math.harvard.edu/~elkies/M272.19/sep30.pdf}{equation (1) and p.~5}.
+
+\bibitem{OSCAR} The OSCAR Team, \emph{OSCAR -- Open Source Computer Algebra Research system}, version 1.9.0, with
+Hecke version 0.41.4, \url{https://www.oscar-system.org}.
+\end{thebibliography}
+\end{document}
